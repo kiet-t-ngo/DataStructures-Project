@@ -28,6 +28,7 @@ typedef struct ParcelNode {
 // Function Prototypes
 ParcelNode* InitializeParcelNode(const char* destination, int weight, float valuation);
 ParcelNode* InsertParcelIntoBST(ParcelNode* parent, const char* destination, int weight, float valuation);
+void PrintParcelDetails(const ParcelNode* node);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -103,6 +104,23 @@ ParcelNode* InsertParcelIntoBST(ParcelNode* parent, const char* destination, int
         parent->RightChild = InsertElementIntoBST(parent->RightChild, destination, weight, valuation);
     }
     return parent;
+}
+
+// METHOD       : PrintParcelDetails
+// DESCRIPTION  : Print/display a parcel's nodes details: destination, weight in grams, and valuation
+// PARAMETERS   : 
+// 	    ParcelNode* node    : Pointer to the parcel's node to print. If node is NULL, print node is empty and does nothing
+// RETURNS      : returns nothing because void
+void PrintParcelDetails(const ParcelNode* node)
+{
+    // if node is empty, print node is empty and do nothing
+    if (node == NULL)
+    {
+        printf("Node is empty");
+        return;
+    }
+    // print parcel's node details
+    printf("Destination: %s | Weight: %d g | Valuation: $%.2f\n", node->Destination, node->Weight, node->Valuation);
 }
 
 int main(void)
