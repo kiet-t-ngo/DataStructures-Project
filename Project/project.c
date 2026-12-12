@@ -27,9 +27,9 @@ typedef struct ParcelNode {
 
 // Function Prototypes
 ParcelNode* InitializeParcelNode(const char* destination, int weight, float valuation);
+ParcelNode* InsertParcelIntoBST(ParcelNode* parent, const char* destination, int weight, float valuation);
 
-
-static unsigned long Djb2Hash(const char* str) 
+unsigned long Djb2Hash(const char* str) 
 {
     unsigned long hash = 5381;
     int c;
@@ -76,6 +76,33 @@ ParcelNode* InitializeParcelNode(const char* destination, int weight, float valu
     node->LeftChild = NULL;
     node->RightChild = NULL;
     return node;
+}
+
+// METHOD       : InsertParcelIntoBST
+// DESCRIPTION  : Inserts a new parcel into the binary search tree ordered by weight
+// PARAMETERS   : 
+// 	    const char* destination : Pointer to the null terminated destination string for the new parcel
+//      int weight              : Weight of the parcel used in the binary search tree order
+//      float valuation         : value of the parcel
+// RETURNS      : returns pointer to the root node of the updated subtrees
+ParcelNode* InsertParcelIntoBST(ParcelNode* parent, const char* destination, int weight, float valuation)
+{
+    // If parent is null, this means your tree is empty, create a new node and treat it as root
+    if (parent == NULL) 
+    {
+        return InitializeParcelNode(destination, weight, valuation);
+    }
+    // if parcel weight is less than the current nodes weight, it belongs to the left subtree
+    if (weight < parent->Weight) 
+    {
+        parent->LeftChild = InsertElementIntoBST(parent->LeftChild, destination, weight, valuation);
+    }
+    // if parcel weight is more than the current nodes weight, it belongs to the right subtree
+    if (weight > parent->Weight)
+    {
+        parent->RightChild = InsertElementIntoBST(parent->RightChild, destination, weight, valuation);
+    }
+    return parent;
 }
 
 int main(void)
