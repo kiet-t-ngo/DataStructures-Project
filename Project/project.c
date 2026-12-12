@@ -25,6 +25,10 @@ typedef struct ParcelNode {
     struct ParcelNode* RightChild;
 } ParcelNode;
 
+// Function Prototypes
+ParcelNode* InitializeParcelNode(const char* destination, int weight, float valuation);
+
+
 static unsigned long Djb2Hash(const char* str) 
 {
     unsigned long hash = 5381;
@@ -35,6 +39,43 @@ static unsigned long Djb2Hash(const char* str)
         hash = ((hash << 5) + hash) + (unsigned long)c; /* hash * 33 + c */
     }
     return hash;
+}
+
+// METHOD       : InitializeParcelNode()
+// DESCRIPTION  : Allocates and initializes a new ParcelNode with parcel data and null child pointers.
+//              : Exit and display error if memory allocation fails
+// PARAMETERS   : 
+// 	    const char* destination : Pointer to the null terminated destination string to be copied into the node
+//      int weight              : Weight of the parcel
+//      float valuation         : value of the parcel
+// RETURNS      : returns pointer to the newly allocated and initialized ParcelNode OR exits the program if memory allocation fails
+ParcelNode* InitializeParcelNode(const char* destination, int weight, float valuation)
+{
+    // allocating memory for node
+    ParcelNode* node = (ParcelNode*)malloc(sizeof(ParcelNode));
+    // safe check. if allocation fails or is out of memory, display error and exit
+    if (node == NULL) {
+        printf("No Memory!");
+        exit(EXIT_FAILURE);
+    }
+
+    // allocates memory by calculating the length of destination and adds 1 for the null terminator
+    node->Destination = (char*)malloc(strlen(destination) + 1);
+    // safe check. if allocation fails or is out of memory, display error and exit
+    if (node->Destination == NULL) {
+        printf("No Memory!");
+        exit(EXIT_FAILURE);
+    }
+    // copies characters from destination into the newly allocated node buffer
+    strcpy(node->Destination, destination);
+
+    // Assign the weight and valuation
+    node->Weight = weight;
+    node->Valuation = valuation;
+    // Initialize the left and right child pointers to NULL
+    node->LeftChild = NULL;
+    node->RightChild = NULL;
+    return node;
 }
 
 int main(void)
