@@ -29,6 +29,8 @@ typedef struct ParcelNode {
 ParcelNode* InitializeParcelNode(const char* destination, int weight, float valuation);
 ParcelNode* InsertParcelIntoBST(ParcelNode* parent, const char* destination, int weight, float valuation);
 void PrintParcelDetails(const ParcelNode* node);
+void PrintMenu();
+int InsertParcelIntoHashTable(ParcelNode* hashTable[HASH_SIZE], const char* destination, int weight, float valuation);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -121,6 +123,21 @@ void PrintParcelDetails(const ParcelNode* node)
     }
     // print parcel's node details
     printf("Destination: %s | Weight: %d g | Valuation: $%.2f\n", node->Destination, node->Weight, node->Valuation);
+}
+
+// METHOD       : PrintMenu()
+// DESCRIPTION  : Print/displays menu options to user to pick
+// RETURNS      : returns nothing because void
+void PrintMenu()
+{
+    printf("\n------------------ Courier Parcel Manager ------------------\n");
+    printf("1. Enter country name and display all the parcels details\n");
+    printf("2. Enter country and weight pair\n");
+    printf("3. Display the total parcel load and valuation for the country\n");
+    printf("4. Enter country name and display cheapest and most expensive parcel\n");
+    printf("5. Enter country name and display lightest and heaviest parcel\n");
+    printf("6. Exit the application\n");
+    printf("Choice: ");
 }
 
 // METHOD       : InsertParcelIntoHashTable()
