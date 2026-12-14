@@ -79,7 +79,7 @@ ParcelNode* InitializeParcelNode(const char* destination, int weight, float valu
     return node;
 }
 
-// METHOD       : InsertParcelIntoBST
+// METHOD       : InsertParcelIntoBST()
 // DESCRIPTION  : Inserts a new parcel into the binary search tree ordered by weight
 // PARAMETERS   : 
 // 	    const char* destination : Pointer to the null terminated destination string for the new parcel
@@ -106,7 +106,7 @@ ParcelNode* InsertParcelIntoBST(ParcelNode* parent, const char* destination, int
     return parent;
 }
 
-// METHOD       : PrintParcelDetails
+// METHOD       : PrintParcelDetails()
 // DESCRIPTION  : Print/display a parcel's nodes details: destination, weight in grams, and valuation
 // PARAMETERS   : 
 // 	    ParcelNode* node    : Pointer to the parcel's node to print. If node is NULL, print node is empty and does nothing
@@ -121,6 +121,30 @@ void PrintParcelDetails(const ParcelNode* node)
     }
     // print parcel's node details
     printf("Destination: %s | Weight: %d g | Valuation: $%.2f\n", node->Destination, node->Weight, node->Valuation);
+}
+
+// METHOD       : InsertParcelIntoHashTable()
+// DESCRIPTION  : Computes a hash bucket index from the parcel destination
+//              : Inserts a parcel record into the BST at that bucket
+// PARAMETERS   : 
+// 	    ParcelNode* hashTable[HASH_SIZE]    : array of BST root pointers
+//      const char* destination             : destination string used as the hash and sort key
+//      int weight                          : weight of the parcel
+//      float valuation                     : value of the parcel
+// RETURNS      : returns 0 if successfully inserted, or -1 if failed
+int InsertParcelIntoHashTable(ParcelNode* hashTable[HASH_SIZE], const char* destination, int weight, float valuation)
+{
+    // checks if hashtable and destination is NULL or has a null terminator at index 0
+    if (hashTable == NULL || destination == NULL || destination[0] == '\0')
+    {
+        return -1;
+    }
+
+    // calls Djb2Hash() to hash the destination and take the remainder
+    int index = Djb2Hash(destination) % HASH_SIZE;
+    // inserts the parcel into the BST at hashTable[index] and updates buckets root pointer
+    hashTable[index] = InsertParcelIntoBST(hashTable[index], destination, weight, valuation);
+    return 0;
 }
 
 int main(void)
