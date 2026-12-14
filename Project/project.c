@@ -15,6 +15,7 @@
 
 #define HASH_SIZE 127 // hash table can only have a size of 127
 #define MAX_COUNTRY_LEN 20 // country name can only have a max of 20 characters
+#define LINE_BUF_SIZE 256
 
 // structs
 typedef struct ParcelNode {
@@ -30,7 +31,9 @@ ParcelNode* InitializeParcelNode(const char* destination, int weight, float valu
 ParcelNode* InsertParcelIntoBST(ParcelNode* parent, const char* destination, int weight, float valuation);
 void PrintParcelDetails(const ParcelNode* node);
 void PrintMenu();
-int InsertParcelIntoHashTable(ParcelNode* hashTable[HASH_SIZE], const char* destination, int weight, float valuation);
+void InsertParcelIntoHashTable(ParcelNode* hashTable[HASH_SIZE], const char* destination, int weight, float valuation);
+void LoadCouriersFromFile(const char* filename, ParcelNode* hashTable[HASH_SIZE]);
+void TrimLine(char* str);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -148,20 +151,109 @@ void PrintMenu()
 //      const char* destination             : destination string used as the hash and sort key
 //      int weight                          : weight of the parcel
 //      float valuation                     : value of the parcel
-// RETURNS      : returns 0 if successfully inserted, or -1 if failed
-int InsertParcelIntoHashTable(ParcelNode* hashTable[HASH_SIZE], const char* destination, int weight, float valuation)
+// RETURNS      : returns nothing because void
+void InsertParcelIntoHashTable(ParcelNode* hashTable[HASH_SIZE], const char* destination, int weight, float valuation)
 {
     // checks if hashtable and destination is NULL or has a null terminator at index 0
     if (hashTable == NULL || destination == NULL || destination[0] == '\0')
     {
-        return -1;
+        return;
     }
 
     // calls Djb2Hash() to hash the destination and take the remainder
     int index = Djb2Hash(destination) % HASH_SIZE;
     // inserts the parcel into the BST at hashTable[index] and updates buckets root pointer
     hashTable[index] = InsertParcelIntoBST(hashTable[index], destination, weight, valuation);
-    return 0;
+}
+
+// METHOD       : TrimLine()
+// DESCRIPTION  : Removes trailing \n\r from lines
+// PARAMETERS   : 
+// 	    char* str   : pointer to null terminated character string
+// RETURNS      : returns nothing because void
+void TrimLine(char* str)
+{
+    // gets the current length of str
+    size_t len = strlen(str);
+    
+    while (len > 0 && (str[len - 1] == '\n' || str[len - 1] == '\r'))
+    {
+        // overwrite the trailing \n\r with \0
+        // basically moving the null terminator backwards to shorten the string
+        str[--len] = '\0';
+    }
+}
+
+// METHOD       : LoadCourierFromFile()
+// DESCRIPTION  : Reads the comma separated records from a file
+//              : Validates and parses each row and inserts into a hash table
+// PARAMETERS   : 
+// 	    const char* fileName                :   filename/path to the file containing the parcel records
+//      ParcelNode* hashTable[HASH_SIZE]    :   hash table array of the bucket heads
+// RETURNS      : returns nothing because void
+void LoadCouriersFromFile(const char* fileName, ParcelNode* hashTable[HASH_SIZE])
+{
+    FILE* fp = fopen(fileName, "r");
+    char line[LINE_BUF_SIZE];
+    //char destination[MAX_COUNTRY_LEN + 1];
+
+    // if fp is empty, than display error message
+    if (fp == NULL)
+    {
+        printf("Error opening file");
+        return;
+    }
+
+    // Read up to sizeof line or until the end of file
+    while (fgets(line, sizeof(line), fp) != NULL)
+    {
+        char country[MAX_COUNTRY_LEN + 1];
+        int weight = 0;
+        float valuation = 0.0f;
+        char* comma1; // first comma separating the country and weight
+        char* comma2; // second comma separating the weight and valuation
+        size_t countryLen;
+
+        // Call Trimline to remove \n\r characters
+        TrimLine(line);
+        // skip blank lines and null terminators
+        if (line[0] == '\0')
+        {
+            continue;
+        }
+        // finds the first comma and overwrites it with \0
+        comma1 = strchr(line, ',');
+        if (comma1 == NULL)
+        {
+            continue;
+        }
+        *comma1 = '\0';
+
+        // finds the second comma and overwrites it with \0
+        comma2 = strchr(comma1 + 1, ',');
+        if (comma2 == NULL)
+        {
+            continue;
+        }
+        *comma2 = '\0';
+
+        countryLen = strlen(line);
+        // Checks if countryLen is not empty OR is greater than MAX_COUNTRY_LEN which is 20
+        if (countryLen == 0 || countryLen > MAX_COUNTRY_LEN)
+        {
+            continue;
+        }
+        // copies the validated country string into the country buffer
+        strcpy(country, line);
+
+        // Uses atoi and atof to parse the strings into actual usable ints and float/doubles
+        weight = atoi(comma1 + 1);
+        valuation = (float)atof(comma2 + 1);
+        // inserts the parsed record into the hashTable
+        InsertParcelIntoHashTable(hashTable, country, weight, valuation);
+    }
+    // close the file
+    fclose(fp);
 }
 
 int main(void)
