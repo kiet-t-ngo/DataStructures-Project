@@ -34,6 +34,7 @@ void PrintMenu();
 void InsertParcelIntoHashTable(ParcelNode* hashTable[HASH_SIZE], const char* destination, int weight, float valuation);
 void LoadCouriersFromFile(const char* filename, ParcelNode* hashTable[HASH_SIZE]);
 void TrimLine(char* str);
+int HasAnyRecords(ParcelNode* const hashTable[HASH_SIZE]);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -256,7 +257,68 @@ void LoadCouriersFromFile(const char* fileName, ParcelNode* hashTable[HASH_SIZE]
     fclose(fp);
 }
 
+// METHOD       : HasAnyRecords()
+// DESCRIPTION  : Checks if the hash table of the ParcelNode pointer contains at least one record or a non empty bucket
+// PARAMETERS   : 
+//      ParcelNode* hashTable[HASH_SIZE]    :   hash table array of the bucket heads
+// RETURNS      : returns 1 if there is a record, 0 if all buckets are null
+int HasAnyRecords(ParcelNode* const hashTable[HASH_SIZE])
+{
+    // checks every bucket index from 0 up to HASH_SIZE
+    for (int i = 0; i < HASH_SIZE; i++)
+    {
+        // if there are any records, return 1
+        if (hashTable[i] != NULL)
+        {
+            return 1;
+        }
+    }
+    // all buckets are null so return 0
+    return 0;
+}
+
 int main(void)
 {
+    ParcelNode* hashTable[HASH_SIZE] = { NULL }; // Initialize all buckets in the hash table to NULL
+    int menuOption = 0;
+
+    // Load the courier.txt file 
+    LoadCourierFromFile("couriers.txt", hashTable);
+
+    // Calls HasAnyRecords to see if there are any records. 
+    // If there is none, display message saying there are no records
+    if (!HasAnyRecords(hashTable))
+    {
+        printf("No records loaded.\n");
+        return 1;
+    }
+
+    do
+    {
+        PrintMenu();
+        scanf("%d", &menuOption); // get menu option input from user
+        while (getchar() != '\n'); // clear input buffer
+        
+        switch (menuOption)
+        {
+        case 1:
+            printf("1\n");
+        case 2:
+            printf("2\n");
+        case 3:
+            printf("3\n");
+        case 4:
+            printf("4\n");
+        case 5:
+            printf("5\n");
+        case 6:
+            printf("6. Exit\n");
+            // Free memory
+            break;
+        default:
+            printf("Invalid choice! Please select an option between 1-6\n");
+        }
+    } while (menuOption != 6);
+
     return 0;
 }
