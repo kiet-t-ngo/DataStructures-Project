@@ -39,6 +39,7 @@ int HasAnyRecords(ParcelNode* const hashTable[HASH_SIZE]);
 ParcelNode* SearchCountryNode(ParcelNode* const hashTable[HASH_SIZE], const char* country);
 void PrintParcelInOrder(ParcelNode* root);
 void PrintParcelsByWeight(ParcelNode* root, int weightEntered, bool higher);
+void CalculateCountryTotals(ParcelNode* root, int* count, long* totalWeight, double* totalValuation);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -334,6 +335,35 @@ void PrintParcelsByWeight(ParcelNode* root, int weightEntered, bool higher)
     PrintParcelsByWeight(root->RightChild, weightEntered, higher);
 }
 
+// METHOD       : CalculateCOuntryTotals()
+// DESCRIPTION  : Traverse a binary tree of parcel nodes in order from left child, current node, right child
+//              : Than print the details of each parcel whose weight is either higher or lower than the weight entered
+// PARAMETERS   : 
+//      ParcelNode* root        :   Pointer to the current root node of the subtree
+//      int* count              :   Pointer to the running total count of parcel nodes in that countrys BST
+//      long* totalWeight       :   Pointer to the running total weight across the parcels
+//      double* totalValuation  :   Pointer to the runnning total valuation across the parcels
+// RETURNS      : returns nothing because void
+void CalculateCountryTotals(ParcelNode* root, int* count, long* totalWeight, double* totalValuation)
+{
+    // checks if current node pointer is NULL
+    if (root == NULL)
+    {
+        return;
+    }
+
+    // Calculate the left child tree first 
+    CalculateCountryTotals(root->LeftChild, count, totalWeight, totalValuation);
+    // Increment count to calculate the total number of parcel nodes in that countrys BST
+    (*count)++;
+    // add the weight of the node to the totalWeight
+    *totalWeight += root->Weight;
+    // add the valuation of the node to the totalValuation
+    *totalValuation += (double)root->Valuation;
+    // Than calculate the right child tree
+    CalculateCountryTotals(root->RightChild, count, totalWeight, totalValuation);
+}
+
 // METHOD       : HasAnyRecords()
 // DESCRIPTION  : Checks if the hash table of the ParcelNode pointer contains at least one record or a non empty bucket
 // PARAMETERS   : 
@@ -354,7 +384,8 @@ int HasAnyRecords(ParcelNode* const hashTable[HASH_SIZE])
     return 0;
 }
 
-// METHOD       : ReadInputString()
+// Note: Copied from previous submitted assignments
+// METHOD       : ReadInputString() 
 // DESCRIPTION  : Reads user input and gets rid of trailing \n from fgets
 //              : buffer will point to char array where text will be stored
 //              : size is the maximum number of characters the buffer can hold
@@ -384,15 +415,25 @@ void ReadInputString(char* buffer, int size)
 
 }
 
+// METHOD       : PromptCountry
+// DESCRIPTION  : Prompts the user to enter country name, reads the input and validates it through the buffer and checks that its not empty
+// PARAMETERS   :
+//      char* buffer    :   destination/country buffer that stores the country string
+//      int size        :   The maximum size of the buffer in bytes including the null terminator
+// RETURNS      : returns true if country is valid, false if its invalid or its empty
 bool PromptCountry(char* buffer, int size)
 {
+    // get user input for country
     printf("Country: ");
+    // validate the user input using ReadInputString()
     ReadInputString(buffer, size);
+    // if buffer is empty (just a null terminator), display error and return false
     if (buffer[0] == '\0')
     {
         printf("Invalid country.\n");
         return false;
     }
+    // otherwise country is valid and return true
     return true;
 }
 
@@ -494,10 +535,12 @@ int main(void)
             {
                 printf("Country not found.\n");
             }
+            // else convert answer to lower case and check if its == h
             else if (tolower((unsigned char)answer[0]) == 'h')
             {
                 PrintParcelsByWeight(root, weight, true);
             }
+            // else convert answer to lower case and check if its == l
             else if (tolower((unsigned char)answer[0]) == 'l')
             {
                 PrintParcelsByWeight(root, weight, false);
@@ -525,5 +568,6 @@ int main(void)
         }
     } while (menuOption != 6);
 
+    // NOTE: MAKE SURE TO FREE HASH TABLE
     return 0;
 }
