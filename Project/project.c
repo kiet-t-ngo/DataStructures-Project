@@ -40,6 +40,7 @@ ParcelNode* SearchCountryNode(ParcelNode* const hashTable[HASH_SIZE], const char
 void PrintParcelInOrder(ParcelNode* root);
 void PrintParcelsByWeight(ParcelNode* root, int weightEntered, bool higher);
 void CalculateCountryTotals(ParcelNode* root, int* count, long* totalWeight, double* totalValuation);
+void SearchValuationDetails(ParcelNode* root, ParcelNode** cheapest, ParcelNode** expensive);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -335,9 +336,9 @@ void PrintParcelsByWeight(ParcelNode* root, int weightEntered, bool higher)
     PrintParcelsByWeight(root->RightChild, weightEntered, higher);
 }
 
-// METHOD       : CalculateCOuntryTotals()
+// METHOD       : CalculateCountryTotals()
 // DESCRIPTION  : Traverse a binary tree of parcel nodes in order from left child, current node, right child
-//              : Than print the details of each parcel whose weight is either higher or lower than the weight entered
+//              : Than calculate the totalWeight and totalValuation of parcel nodes in that countrys BST
 // PARAMETERS   : 
 //      ParcelNode* root        :   Pointer to the current root node of the subtree
 //      int* count              :   Pointer to the running total count of parcel nodes in that countrys BST
@@ -362,6 +363,40 @@ void CalculateCountryTotals(ParcelNode* root, int* count, long* totalWeight, dou
     *totalValuation += (double)root->Valuation;
     // Than calculate the right child tree
     CalculateCountryTotals(root->RightChild, count, totalWeight, totalValuation);
+}
+
+// METHOD       : SearchValuationDetails()
+// DESCRIPTION  : Traverse a binary tree of parcel nodes in order from left child, current node, right child
+//              : Than search for the nodes with the lowest (cheapest) and highest (most expensive) valuations
+// PARAMETERS   : 
+//      ParcelNode* root        :   Pointer to the current root node of the subtree
+//      ParcelNode** cheapest   :   Pointer to the updated point of the node with the lowest (cheapest) valuation found so far
+//      parcelNode** expensive  :   Pointer to the updated point of the node with the highest (expensive) valuation found so far
+// RETURNS      : returns nothing because void
+void SearchValuationDetails(ParcelNode* root, ParcelNode** cheapest, ParcelNode** expensive)
+{
+    // checks if current node pointer is NULL
+    if (root == NULL)
+    {
+        return;
+    }
+
+    // Search the left child tree first 
+    SearchValuationDetails(root->LeftChild, cheapest, expensive);
+    // Check if cheapest is set yet or if the current node's valuation is less than the current cheapest's nodes valuation
+    if (*cheapest == NULL || root->Valuation < (*cheapest)->Valuation)
+    {
+        // update the cheapest pointer so it points to root
+        *cheapest = root;
+    }
+    // Check if expensive is set yet or if the current node's valuation is more than the current most expensives nodes valuation
+    if (*expensive == NULL || root->Valuation > (*expensive)->Valuation)
+    {
+        // update the expensive pointer so it points to root
+        *expensive = root;
+    }
+    // Than search the right child tree
+    SearchValuationDetails(root->RightChild, cheapest, expensive);
 }
 
 // METHOD       : HasAnyRecords()
