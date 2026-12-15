@@ -3,7 +3,7 @@
  * PROJECT      : Data Structures - Group/Individual Project
  * PROGRAMMER   : Kiet Ngo
  * FIRST VERSION: 2026-12-11
- * DESCRIPTION  : 
+ * DESCRIPTION  : Courier Parcel Management System
  */
 
 #pragma warning (disable:4996)
@@ -571,6 +571,10 @@ int main(void)
     {
         char searchDestBuffer[MAX_COUNTRY_LEN + 1]; // 20 + 1
         ParcelNode* root;
+        ParcelNode* cheapest = NULL;
+        ParcelNode* expensive = NULL;
+        ParcelNode* lightest = NULL;
+        ParcelNode* heaviest = NULL;
         int weight = 0;
         int count = 0;
         long totalWeight = 0;
@@ -697,14 +701,68 @@ int main(void)
             }
             break;
         case 4:
-            printf("4\n");
+            // Calls PromptCountry to prompt the user to enter country name, reads the input and validates it through the buffer and checks that its not empty
+            if (!PromptCountry(searchDestBuffer, (int)sizeof(searchDestBuffer)))
+            {
+                break;
+            }
+
+            // Call SearchCountryNode to search for the country node
+            root = SearchCountryNode(hashTable, searchDestBuffer);
+            // If root is NULL, display error saying country was not found
+            if (root == NULL)
+            {
+                printf("Country not found.\n");
+            }
+            else
+            {
+                // Calls SearchValuationDetails() to find the cheapest and most expensive valuations
+                SearchValuationDetails(root, &cheapest, &expensive);
+                // If cheapest and expensive isn't empty, display the cheapest and most expensive parcels
+                if (cheapest != NULL && expensive != NULL)
+                {
+                    // Display cheapest parcel
+                    printf("Cheapest: ");
+                    PrintParcelDetails(cheapest);
+                    // Display most expensive parcel
+                    printf("Most Expensive: ");
+                    PrintParcelDetails(expensive);
+                }
+            }
             break;
         case 5:
-            printf("5\n");
+            // Calls PromptCountry to prompt the user to enter country name, reads the input and validates it through the buffer and checks that its not empty
+            if (!PromptCountry(searchDestBuffer, (int)sizeof(searchDestBuffer)))
+            {
+                break;
+            }
+
+            // Call SearchCountryNode to search for the country node
+            root = SearchCountryNode(hashTable, searchDestBuffer);
+            // If root is NULL, display error saying country was not found
+            if (root == NULL)
+            {
+                printf("Country not found.\n");
+            }
+            else
+            {
+                // Calls SearchWeightDetails() to lightest and heaviest weights
+                SearchWeightDetails(root, &lightest, &heaviest);
+                // If lightest and heaviest weight isn't empty, display the lightest and heaviest parcels
+                if (lightest != NULL && heaviest != NULL)
+                {
+                    // Display lightest parcel
+                    printf("Lightest: ");
+                    PrintParcelDetails(lightest);
+                    // display heaviest parcel
+                    printf("Heaviest: ");
+                    PrintParcelDetails(heaviest);
+                }
+            }
             break;
         case 6:
-            printf("6. Exit\n");
-            // Free memory
+            printf("6. Exiting Application\n");
+            //FreeHashTable(hashTable);
             break;
         default:
             printf("Invalid choice! Please select an option between 1-6\n");
