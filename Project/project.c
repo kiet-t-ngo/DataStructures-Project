@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <stdbool.h>
 
 #define HASH_SIZE 127 // hash table can only have a size of 127
 #define MAX_COUNTRY_LEN 20 // country name can only have a max of 20 characters
@@ -37,6 +38,7 @@ void TrimLine(char* str);
 int HasAnyRecords(ParcelNode* const hashTable[HASH_SIZE]);
 ParcelNode* SearchCountryNode(ParcelNode* const hashTable[HASH_SIZE], const char* country);
 void PrintParcelInOrder(ParcelNode* root);
+void PrintParcelsByWeight(ParcelNode* root, int weightEntered, int higher);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -300,6 +302,36 @@ void PrintParcelInOrder(ParcelNode* root)
     PrintParcelDetails(root);
     // Traverses thew right child next after the current node
     PrintParcelsInOrder(root->RightChild);
+}
+
+// METHOD       : PrintParcelsByWeight()
+// DESCRIPTION  : Traverse a binary tree of parcel nodes in order from left child, current node, right child
+//              : Than print the details of each parcel whose weight is either higher or lower than the weight entered
+// PARAMETERS   : 
+//      ParcelNode* root    :   Pointer to the current root node of the subtree being traversed
+//      int weightEntered   :   The weight entered by the user to compare with
+//      bool higher         :   Boolean flag to determine if a weight is higher or lower than the entered weight
+//                          :   True to print parcels heavier than weightEntered, false to print parcels lighter than the weightEntered
+// RETURNS      : returns nothing because void
+void PrintParcelsByWeight(ParcelNode* root, int weightEntered, bool higher)
+{
+    // checks if current node pointer is NULL
+    if (root == NULL)
+    {
+        return;
+    }
+
+    // Checks the left child first and compares the weight to the weightEntered to determine if its higher or lower
+    PrintParcelsByWeight(root->LeftChild, weightEntered, higher);
+
+    // if higher is true, root weight has to be higher than weightEntered
+    // if higher is false, root weight has to be lower than weightEntered
+    if (higher ? (root->Weight > weightEntered) : (root->Weight < weightEntered))
+    {
+        PrintParcelDetails(root);
+    }
+    // Than checks the right child and compares the weight to the weightEntered to determine if its higher or lower
+    PrintParcelsByWeight(root->RightChild, weightEntered, higher);
 }
 
 // METHOD       : HasAnyRecords()
