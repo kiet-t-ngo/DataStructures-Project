@@ -41,6 +41,7 @@ void PrintParcelInOrder(ParcelNode* root);
 void PrintParcelsByWeight(ParcelNode* root, int weightEntered, bool higher);
 void CalculateCountryTotals(ParcelNode* root, int* count, long* totalWeight, double* totalValuation);
 void SearchValuationDetails(ParcelNode* root, ParcelNode** cheapest, ParcelNode** expensive);
+void SearchWeightDetails(ParcelNode* root, ParcelNode** lightest, ParcelNode** heaviest);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -397,6 +398,40 @@ void SearchValuationDetails(ParcelNode* root, ParcelNode** cheapest, ParcelNode*
     }
     // Than search the right child tree
     SearchValuationDetails(root->RightChild, cheapest, expensive);
+}
+
+// METHOD       : SearchWeightDetails()
+// DESCRIPTION  : Traverse a binary tree of parcel nodes in order from left child, current node, right child
+//              : Than search for the nodes with the lighest and heaviest weight
+// PARAMETERS   : 
+//      ParcelNode* root        :   Pointer to the current root node of the subtree
+//      ParcelNode** lightest   :   Pointer to the updated point of the node with the lightest weight found so far
+//      parcelNode** heaviest   :   Pointer to the updated point of the node with the heaviest weight found so far
+// RETURNS      : returns nothing because void
+void SearchWeightDetails(ParcelNode* root, ParcelNode** lightest, ParcelNode** heaviest)
+{
+    // checks if current node pointer is NULL
+    if (root == NULL)
+    {
+        return;
+    }
+
+    // Search the left child tree first 
+    SearchWeightDetails(root->LeftChild, lightest, heaviest);
+    // Check if lighest is set yet or if the current node's weight is less than the current lightest nodes weight
+    if (*lightest == NULL || root->Weight < (*lightest)->Weight)
+    {
+        // update the lighest pointer so it points to root
+        *lightest = root;
+    }
+    // Check if heaviest is set yet or if the current node's weight is more than the current heaviest nodes weight
+    if (*heaviest == NULL || root->Weight > (*heaviest)->Weight)
+    {
+        // update the heaviest pointer so it points to root
+        *heaviest = root;
+    }
+    // Than search the right child tree
+    SearchWeightDetails(root->RightChild, lightest, heaviest);
 }
 
 // METHOD       : HasAnyRecords()
