@@ -38,7 +38,7 @@ void TrimLine(char* str);
 int HasAnyRecords(ParcelNode* const hashTable[HASH_SIZE]);
 ParcelNode* SearchCountryNode(ParcelNode* const hashTable[HASH_SIZE], const char* country);
 void PrintParcelInOrder(ParcelNode* root);
-void PrintParcelsByWeight(ParcelNode* root, int weightEntered, int higher);
+void PrintParcelsByWeight(ParcelNode* root, int weightEntered, bool higher);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -354,6 +354,36 @@ int HasAnyRecords(ParcelNode* const hashTable[HASH_SIZE])
     return 0;
 }
 
+// METHOD       : ReadInputString()
+// DESCRIPTION  : Reads user input and gets rid of trailing \n from fgets
+//              : buffer will point to char array where text will be stored
+//              : size is the maximum number of characters the buffer can hold
+// RETURNS      : returns 0 or nothing because void
+void ReadInputString(char* buffer, int size)
+{
+    // Note: basically the code from Assignment 1 copy pasted
+    // read user input and ensures its valid or not empty
+    if (fgets(buffer, size, stdin) == NULL)
+    {
+        buffer[0] = '\0';
+        return;
+    }
+    size_t length = strlen(buffer); // calculates the length of the string currently stored inside buffer and saves into length variable
+    // checks if string is not empty and if the last character read is \n, if its true than replace the trailing \n with a \0
+    if (length > 0 && buffer[length - 1] == '\n') {
+        buffer[length - 1] = '\0';
+    }
+    else
+    {
+        // Clears out remaining characters inside stdin until it reachs a \n or end of file
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF);
+    }
+    // From GetString() example demo, gets rid of trailing \n from fgets
+    //buffer[strcspn(buffer, "\n")] = '\0';
+
+}
+
 int main(void)
 {
     ParcelNode* hashTable[HASH_SIZE] = { NULL }; // Initialize all buckets in the hash table to NULL
@@ -375,6 +405,8 @@ int main(void)
     {
         char searchDestBuffer[MAX_COUNTRY_LEN + 1]; // 20 + 1
         ParcelNode* root;
+        int weight = 0;
+        char answer[10]; // will take higher/lower input from the user
 
         PrintMenu();
         scanf("%d", &menuOption); // get menu option input from user
@@ -404,14 +436,60 @@ int main(void)
             {
                 PrintParcelInOrder(root);
             }
+            break;
         case 2:
-            printf("2\n");
+            printf("Country: ");
+            
+            // Read the user input for the destination/country to search for
+            // If fgets() returns NULL, that means there is an error or reaches the end of file, so we break out of the loop
+            if (fgets(searchDestBuffer, sizeof(searchDestBuffer), stdin) == NULL)
+            {
+                break;
+            }
+
+            // Removes new line and return characters from the input
+            searchDestBuffer[strcspn(searchDestBuffer, "\r\n")] = '\0';
+
+            printf("Weight: ");
+            scanf("%d", &weight); // get weight input from user
+            while (getchar() != '\n'); // clear input buffer
+            if (weight == 0 || weight < 0)
+            {
+                printf("Invalid Weight entered\n");
+                break;
+            }
+
+            printf("Display higher or lower parcels? (h/l): ");
+            scanf("%s", &answer); // get answer input from user
+            while (getchar() != '\n'); // clear input buffer
+
+            root = SearchCountryNode(hashTable, searchDestBuffer);
+            if (root == NULL)
+            {
+                printf("Country not found.\n");
+            }
+            else if (tolower((unsigned char)answer[0]) == 'h')
+            {
+                PrintParcelsByWeight(root, weight, true);
+            }
+            else if (tolower((unsigned char)answer[0]) == 'l')
+            {
+                PrintParcelsByWeight(root, weight, false);
+            }
+            else
+            {
+                printf("Invalid input.\n");
+            }
+            break;
         case 3:
             printf("3\n");
+            break;
         case 4:
             printf("4\n");
+            break;
         case 5:
             printf("5\n");
+            break;
         case 6:
             printf("6. Exit\n");
             // Free memory
