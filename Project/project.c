@@ -43,6 +43,7 @@ void CalculateCountryTotals(ParcelNode* root, int* count, long* totalWeight, dou
 void SearchValuationDetails(ParcelNode* root, ParcelNode** cheapest, ParcelNode** expensive);
 void SearchWeightDetails(ParcelNode* root, ParcelNode** lightest, ParcelNode** heaviest);
 void FreeParcelBST(ParcelNode* root);
+void FreeHashTable(ParcelNode* hashTable[HASH_SIZE]);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -456,6 +457,24 @@ void FreeParcelBST(ParcelNode* root)
     free(root->Destination);
     // frees the current ParcelNode
     free(root);
+}
+
+// METHOD       : FreeHashTable
+// DESCRIPTION  : Loop through each bucket in the hash table of the BST
+//              : Frees each buckets tree using FreeParcelBST and then set each bucket to NULL
+// PARAMETERS   :
+//      ParcelNode* hashTable[HASH_SIZE]    :   array of bucket pointers to ParcelNode BST
+// RETURNS      : returns nothing because void
+void FreeHashTable(ParcelNode* hashTable[HASH_SIZE])
+{
+    // Loop through each bucket in the hash table and free the linked list in that bucket
+    for (int i = 0; i < HASH_SIZE; i++)
+    {
+        // Calls FreeParcelBST() to free all nodes on bucket and destination strings
+        FreeParcelBST(hashTable[i]);
+        // set buckets to null after freeing it so it no longer points to freed memory
+        hashTable[i] = NULL;
+    }
 }
 
 // METHOD       : HasAnyRecords()
