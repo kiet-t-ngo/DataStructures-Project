@@ -4,6 +4,9 @@
  * PROGRAMMER   : Kiet Ngo
  * FIRST VERSION: 2026-12-11
  * DESCRIPTION  : Courier Parcel Management System
+ *              : Loads a couriers.txt file that has comma separated records and inserts it into a 127 bucket hash table.
+ *              : Displays an interactive menu where the user can search and see details of each parcels by country, lightest, heaviest, cheapest, most expensive parcels etc...
+ *              : If user chooses 6 to exit, Free all allocated memory on exit.
  */
 
 #pragma warning (disable:4996)
@@ -28,6 +31,7 @@ typedef struct ParcelNode {
 } ParcelNode;
 
 // Function Prototypes
+unsigned long Djb2Hash(const char* str);
 ParcelNode* InitializeParcelNode(const char* destination, int weight, float valuation);
 ParcelNode* InsertParcelIntoBST(ParcelNode* parent, const char* destination, int weight, float valuation);
 void PrintParcelDetails(const ParcelNode* node);
@@ -45,7 +49,12 @@ void SearchWeightDetails(ParcelNode* root, ParcelNode** lightest, ParcelNode** h
 void FreeParcelBST(ParcelNode* root);
 void FreeHashTable(ParcelNode* hashTable[HASH_SIZE]);
 
-unsigned long Djb2Hash(const char* str) 
+// METHOD       : Djb2Hash()
+// DESCRIPTION  : Generates a unique hash value of each record for a null terminated string using the Djb2 algorithm  
+// PARAMETERS   : 
+// 	    const char* str :   Pointer to the input null terminated string
+// RETURNS      : returns unsigned long - the computed hash value
+unsigned long Djb2Hash(const char* str)
 {
     unsigned long hash = 5381;
     int c;
@@ -131,7 +140,7 @@ void PrintParcelDetails(const ParcelNode* node)
     // if node is empty, print node is empty and do nothing
     if (node == NULL)
     {
-        printf("Node is empty");
+        printf("Node is empty\n");
         return;
     }
     // print parcel's node details
@@ -210,7 +219,7 @@ void LoadCourierFromFile(const char* fileName, ParcelNode* hashTable[HASH_SIZE])
     // if fp is empty, than display error message
     if (fp == NULL)
     {
-        printf("Error opening file");
+        printf("Error opening file\n");
         return;
     }
 
