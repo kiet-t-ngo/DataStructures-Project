@@ -35,6 +35,8 @@ void InsertParcelIntoHashTable(ParcelNode* hashTable[HASH_SIZE], const char* des
 void LoadCouriersFromFile(const char* filename, ParcelNode* hashTable[HASH_SIZE]);
 void TrimLine(char* str);
 int HasAnyRecords(ParcelNode* const hashTable[HASH_SIZE]);
+ParcelNode* SearchCountryNode(ParcelNode* const hashTable[HASH_SIZE], const char* country);
+void PrintParcelInOrder(ParcelNode* root);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -104,8 +106,8 @@ ParcelNode* InsertParcelIntoBST(ParcelNode* parent, const char* destination, int
     {
         parent->LeftChild = InsertElementIntoBST(parent->LeftChild, destination, weight, valuation);
     }
-    // if parcel weight is more than the current nodes weight, it belongs to the right subtree
-    if (weight > parent->Weight)
+    // else if parcel weight is more than the current nodes weight, it belongs to the right subtree
+    else if (weight > parent->Weight)
     {
         parent->RightChild = InsertElementIntoBST(parent->RightChild, destination, weight, valuation);
     }
@@ -279,6 +281,27 @@ ParcelNode* SearchCountryNode(ParcelNode* const hashTable[HASH_SIZE], const char
     return root;
 }
 
+// METHOD       : PrintParcelInOrder()
+// DESCRIPTION  : Traverse a binary tree of parcel nodes in order from left child, current node, right child
+//              : Than print the details of each parcel
+// PARAMETERS   : 
+//      ParcelNode* root    :   Pointer to the current root node of the subtree being traversed
+// RETURNS      : returns nothing because void
+void PrintParcelInOrder(ParcelNode* root)
+{
+    // checks if current node pointer is NULL
+    if (root == NULL)
+    {
+        return;
+    }
+    // Traverses the left child first
+    PrintParcelsInOrder(root->LeftChild);
+    // Displays the information stored in the current ParcelNode
+    PrintParcelDetails(root);
+    // Traverses thew right child next after the current node
+    PrintParcelsInOrder(root->RightChild);
+}
+
 // METHOD       : HasAnyRecords()
 // DESCRIPTION  : Checks if the hash table of the ParcelNode pointer contains at least one record or a non empty bucket
 // PARAMETERS   : 
@@ -344,6 +367,10 @@ int main(void)
             if (root == NULL)
             {
                 printf("Country not found.\n");
+            }
+            else
+            {
+                PrintParcelInOrder(root);
             }
         case 2:
             printf("2\n");
