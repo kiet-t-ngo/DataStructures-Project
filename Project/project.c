@@ -572,6 +572,9 @@ int main(void)
         char searchDestBuffer[MAX_COUNTRY_LEN + 1]; // 20 + 1
         ParcelNode* root;
         int weight = 0;
+        int count = 0;
+        long totalWeight = 0;
+        double totalValuation = 0;
         char answer[10]; // will take higher/lower input from the user
 
         PrintMenu();
@@ -581,6 +584,7 @@ int main(void)
         switch (menuOption)
         {
         case 1:
+            // Calls PromptCountry to prompt the user to enter country name, reads the input and validates it through the buffer and checks that its not empty
             if (!PromptCountry(searchDestBuffer, (int)sizeof(searchDestBuffer)))
             {
                 break;
@@ -602,12 +606,14 @@ int main(void)
             {
                 printf("Country not found.\n");
             }
+            // Calls PrintParcelInOrder() to display all parcel details in order for the specified country
             else
             {
                 PrintParcelInOrder(root);
             }
             break;
         case 2:
+            // Calls PromptCountry to prompt the user to enter country name, reads the input and validates it through the buffer and checks that its not empty
             if (!PromptCountry(searchDestBuffer, (int)sizeof(searchDestBuffer)))
             {
                 break;
@@ -633,6 +639,7 @@ int main(void)
             printf("Weight: ");
             scanf("%d", &weight); // get weight input from user
             while (getchar() != '\n'); // clear input buffer
+            // Validating weight: should be a positive number
             if (weight == 0 || weight < 0)
             {
                 printf("Invalid Weight entered\n");
@@ -643,7 +650,9 @@ int main(void)
             scanf("%s", &answer); // get answer input from user
             while (getchar() != '\n'); // clear input buffer
 
+            // Call SearchCountryNode to search for the country node
             root = SearchCountryNode(hashTable, searchDestBuffer);
+            // If root is NULL, display error saying country was not found
             if (root == NULL)
             {
                 printf("Country not found.\n");
@@ -651,11 +660,13 @@ int main(void)
             // else convert answer to lower case and check if its == h
             else if (tolower((unsigned char)answer[0]) == 'h')
             {
+                // Calls PrintParcelsByWeight() to print all parcels with weights higher than weight entered
                 PrintParcelsByWeight(root, weight, true);
             }
             // else convert answer to lower case and check if its == l
             else if (tolower((unsigned char)answer[0]) == 'l')
             {
+                // Calls PrintParcelsByWeight() to print all parcels with weights lower than weight entered
                 PrintParcelsByWeight(root, weight, false);
             }
             else
@@ -664,7 +675,26 @@ int main(void)
             }
             break;
         case 3:
-            printf("3\n");
+            // Calls PromptCountry to prompt the user to enter country name, reads the input and validates it through the buffer and checks that its not empty
+            if (!PromptCountry(searchDestBuffer, (int)sizeof(searchDestBuffer)))
+            {
+                break;
+            }
+
+            // Call SearchCountryNode to search for the country node
+            root = SearchCountryNode(hashTable, searchDestBuffer);
+            // If root is NULL, display error saying country was not found
+            if (root == NULL)
+            {
+                printf("Country not found.\n");
+            }
+            else
+            {
+                // Call CalculateCountryTotals() to get the calculations
+                CalculateCountryTotals(root, &count, &totalWeight, &totalValuation);
+                // Display the calculated data
+                printf("Parcels: %d | Total Weight: %ld g | Total Valuation: $%.2f\n", count, totalWeight, totalValuation);
+            }
             break;
         case 4:
             printf("4\n");
@@ -681,6 +711,7 @@ int main(void)
         }
     } while (menuOption != 6);
 
-    // NOTE: MAKE SURE TO FREE HASH TABLE
+    // Freeing hash table
+    FreeHashTable(hashTable);
     return 0;
 }
