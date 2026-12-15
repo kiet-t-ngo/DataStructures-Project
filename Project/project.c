@@ -42,6 +42,7 @@ void PrintParcelsByWeight(ParcelNode* root, int weightEntered, bool higher);
 void CalculateCountryTotals(ParcelNode* root, int* count, long* totalWeight, double* totalValuation);
 void SearchValuationDetails(ParcelNode* root, ParcelNode** cheapest, ParcelNode** expensive);
 void SearchWeightDetails(ParcelNode* root, ParcelNode** lightest, ParcelNode** heaviest);
+void FreeParcelBST(ParcelNode* root);
 
 unsigned long Djb2Hash(const char* str) 
 {
@@ -416,7 +417,7 @@ void SearchWeightDetails(ParcelNode* root, ParcelNode** lightest, ParcelNode** h
         return;
     }
 
-    // Search the left child tree first 
+    // Search the left child tree first
     SearchWeightDetails(root->LeftChild, lightest, heaviest);
     // Check if lighest is set yet or if the current node's weight is less than the current lightest nodes weight
     if (*lightest == NULL || root->Weight < (*lightest)->Weight)
@@ -432,6 +433,29 @@ void SearchWeightDetails(ParcelNode* root, ParcelNode** lightest, ParcelNode** h
     }
     // Than search the right child tree
     SearchWeightDetails(root->RightChild, lightest, heaviest);
+}
+
+// METHOD       : FreeParcelBST
+// DESCRIPTION  : Frees all nodes in parcel BST
+// PARAMETERS   : 
+//      ParcelNode* root        :   Pointer to the current root node of the subtree
+// RETURNS      : returns nothing because void
+void FreeParcelBST(ParcelNode* root)
+{
+    // checks if current node pointer is NULL
+    if (root == NULL)
+    {
+        return;
+    }
+
+    // frees the left child subtree
+    FreeParcelBST(root->LeftChild);
+    // frees the right child subtree
+    FreeParcelBST(root->RightChild);
+    // frees the dynamically allocated destination memory stored inside the current ParcelNode before freeing the node itself
+    free(root->Destination);
+    // frees the current ParcelNode
+    free(root);
 }
 
 // METHOD       : HasAnyRecords()
@@ -494,7 +518,7 @@ void ReadInputString(char* buffer, int size)
 bool PromptCountry(char* buffer, int size)
 {
     // get user input for country
-    printf("Country: ");
+    printf("\nCountry: ");
     // validate the user input using ReadInputString()
     ReadInputString(buffer, size);
     // if buffer is empty (just a null terminator), display error and return false
