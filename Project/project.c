@@ -33,7 +33,7 @@ ParcelNode* InsertParcelIntoBST(ParcelNode* parent, const char* destination, int
 void PrintParcelDetails(const ParcelNode* node);
 void PrintMenu();
 void InsertParcelIntoHashTable(ParcelNode* hashTable[HASH_SIZE], const char* destination, int weight, float valuation);
-void LoadCouriersFromFile(const char* filename, ParcelNode* hashTable[HASH_SIZE]);
+void LoadCourierFromFile(const char* filename, ParcelNode* hashTable[HASH_SIZE]);
 void TrimLine(char* str);
 int HasAnyRecords(ParcelNode* const hashTable[HASH_SIZE]);
 ParcelNode* SearchCountryNode(ParcelNode* const hashTable[HASH_SIZE], const char* country);
@@ -106,12 +106,12 @@ ParcelNode* InsertParcelIntoBST(ParcelNode* parent, const char* destination, int
     // if parcel weight is less than the current nodes weight, it belongs to the left subtree
     if (weight < parent->Weight) 
     {
-        parent->LeftChild = InsertElementIntoBST(parent->LeftChild, destination, weight, valuation);
+        parent->LeftChild = InsertParcelIntoBST(parent->LeftChild, destination, weight, valuation);
     }
     // else if parcel weight is more than the current nodes weight, it belongs to the right subtree
     else if (weight > parent->Weight)
     {
-        parent->RightChild = InsertElementIntoBST(parent->RightChild, destination, weight, valuation);
+        parent->RightChild = InsertParcelIntoBST(parent->RightChild, destination, weight, valuation);
     }
     return parent;
 }
@@ -196,7 +196,7 @@ void TrimLine(char* str)
 // 	    const char* fileName                :   filename/path to the file containing the parcel records
 //      ParcelNode* hashTable[HASH_SIZE]    :   hash table array of the bucket heads
 // RETURNS      : returns nothing because void
-void LoadCouriersFromFile(const char* fileName, ParcelNode* hashTable[HASH_SIZE])
+void LoadCourierFromFile(const char* fileName, ParcelNode* hashTable[HASH_SIZE])
 {
     FILE* fp = fopen(fileName, "r");
     char line[LINE_BUF_SIZE];
@@ -297,11 +297,11 @@ void PrintParcelInOrder(ParcelNode* root)
         return;
     }
     // Traverses the left child first
-    PrintParcelsInOrder(root->LeftChild);
+    PrintParcelInOrder(root->LeftChild);
     // Displays the information stored in the current ParcelNode
     PrintParcelDetails(root);
     // Traverses thew right child next after the current node
-    PrintParcelsInOrder(root->RightChild);
+    PrintParcelInOrder(root->RightChild);
 }
 
 // METHOD       : PrintParcelsByWeight()
@@ -384,6 +384,18 @@ void ReadInputString(char* buffer, int size)
 
 }
 
+bool PromptCountry(char* buffer, int size)
+{
+    printf("Country: ");
+    ReadInputString(buffer, size);
+    if (buffer[0] == '\0')
+    {
+        printf("Invalid country.\n");
+        return false;
+    }
+    return true;
+}
+
 int main(void)
 {
     ParcelNode* hashTable[HASH_SIZE] = { NULL }; // Initialize all buckets in the hash table to NULL
@@ -415,15 +427,19 @@ int main(void)
         switch (menuOption)
         {
         case 1:
-            printf("Country: ");
-            // Read the user input for the destination/country to search for
-            // If fgets() returns NULL, that means there is an error or reaches the end of file, so we break out of the loop
-            if (fgets(searchDestBuffer, sizeof(searchDestBuffer), stdin) == NULL)
+            if (!PromptCountry(searchDestBuffer, (int)sizeof(searchDestBuffer)))
             {
                 break;
             }
-            // Removes new line and return characters from the input
-            searchDestBuffer[strcspn(searchDestBuffer, "\r\n")] = '\0';
+            //printf("Country: ");
+            //// Read the user input for the destination/country to search for
+            //// If fgets() returns NULL, that means there is an error or reaches the end of file, so we break out of the loop
+            //if (fgets(searchDestBuffer, sizeof(searchDestBuffer), stdin) == NULL)
+            //{
+            //    break;
+            //}
+            //// Removes new line and return characters from the input
+            //searchDestBuffer[strcspn(searchDestBuffer, "\r\n")] = '\0';
 
             // Call SearchCountryNode to search for the country node
             root = SearchCountryNode(hashTable, searchDestBuffer);
@@ -438,17 +454,27 @@ int main(void)
             }
             break;
         case 2:
-            printf("Country: ");
-            
-            // Read the user input for the destination/country to search for
-            // If fgets() returns NULL, that means there is an error or reaches the end of file, so we break out of the loop
-            if (fgets(searchDestBuffer, sizeof(searchDestBuffer), stdin) == NULL)
+            if (!PromptCountry(searchDestBuffer, (int)sizeof(searchDestBuffer)))
             {
                 break;
             }
+            /*printf("Country: ");
+            ReadInputString(searchDestBuffer, sizeof(searchDestBuffer));
+            if (searchDestBuffer[0] == '\0')
+            {
+                printf("Invalid country input.\n");
+                break;
+            }*/
+            // Read the user input for the destination/country to search for
+            // If fgets() returns NULL, that means there is an error or reaches the end of file, so we break out of the loop
+            //if (fgets(searchDestBuffer, sizeof(searchDestBuffer), stdin) == NULL)
+            //{
+            //    menuOption = 6;
+            //    break;
+            //}
 
-            // Removes new line and return characters from the input
-            searchDestBuffer[strcspn(searchDestBuffer, "\r\n")] = '\0';
+            //// Removes new line and return characters from the input
+            //searchDestBuffer[strcspn(searchDestBuffer, "\r\n")] = '\0';
 
             printf("Weight: ");
             scanf("%d", &weight); // get weight input from user
