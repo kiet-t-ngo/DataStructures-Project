@@ -257,6 +257,28 @@ void LoadCouriersFromFile(const char* fileName, ParcelNode* hashTable[HASH_SIZE]
     fclose(fp);
 }
 
+// METHOD       : SearchCountryNode()
+// DESCRIPTION  : Searches and returns the root parcel node for the country/destination in a fixed size hash table
+// PARAMETERS   : 
+//      ParcelNode* hashTable[HASH_SIZE]    :   hash table array of the bucket heads
+//      const char* country                 :   the country/destination name to search
+// RETURNS      : returns pointer to root ParcelNode if found at the hashed bucket, otherwise return NULL
+ParcelNode* SearchCountryNode(ParcelNode* const hashTable[HASH_SIZE], const char* country)
+{
+    // calls Djb2Hash() to hash the destination and take the remainder
+    unsigned long index = Djb2Hash(country) % HASH_SIZE;
+    // reads the ParcelNode stored at the hashTable[index]
+    ParcelNode* root = hashTable[index];
+
+    // If root is NULL (bucket is empty) or destination doesn't match country, than return NULL
+    if (root == NULL || strcmp(root->Destination, country) != 0)
+    {
+        return NULL;
+    }
+    // Return the matching ParcelNode where destination = country
+    return root;
+}
+
 // METHOD       : HasAnyRecords()
 // DESCRIPTION  : Checks if the hash table of the ParcelNode pointer contains at least one record or a non empty bucket
 // PARAMETERS   : 
@@ -293,8 +315,12 @@ int main(void)
         return 1;
     }
 
+    // Run while menuOption is not 6 (exit)
     do
     {
+        char searchDestBuffer[MAX_COUNTRY_LEN + 1]; // 20 + 1
+        ParcelNode* root;
+
         PrintMenu();
         scanf("%d", &menuOption); // get menu option input from user
         while (getchar() != '\n'); // clear input buffer
@@ -302,7 +328,23 @@ int main(void)
         switch (menuOption)
         {
         case 1:
-            printf("1\n");
+            printf("Country: ");
+            // Read the user input for the destination/country to search for
+            // If fgets() returns NULL, that means there is an error or reaches the end of file, so we break out of the loop
+            if (fgets(searchDestBuffer, sizeof(searchDestBuffer), stdin) == NULL)
+            {
+                break;
+            }
+            // Removes new line and return characters from the input
+            searchDestBuffer[strcspn(searchDestBuffer, "\r\n")] = '\0';
+
+            // Call SearchCountryNode to search for the country node
+            root = SearchCountryNode(hashTable, searchDestBuffer);
+            // If root is NULL, display error saying country was not found
+            if (root == NULL)
+            {
+                printf("Country not found.\n");
+            }
         case 2:
             printf("2\n");
         case 3:
